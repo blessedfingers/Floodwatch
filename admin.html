@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FloodWatch Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{--navy:#0a2342;--blue:#0e6ba8;--sun:#ffb703;--line:#b5d0e0;--muted:#46627a;--bg:#cfe5f1;--red:#c7474d;--green:#1d7a52}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--navy)}
+h1,h2,.brand,.num{font-family:"Bricolage Grotesque","Public Sans",sans-serif}
+.top{background:linear-gradient(100deg,#0a2342,#0d4f80);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;padding-bottom:19px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#008751 0 33.34%,#fff 33.34% 66.67%,#008751 66.67%)}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.02em}.brand small{display:block;font:400 12px "Public Sans",sans-serif;color:#a9cde6;letter-spacing:0}
+#who{font-size:13px;color:#d3e6f4;margin-right:10px}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+.hidden{display:none!important}
+.panel{background:#fff;border:1px solid var(--line);border-radius:6px}
+.login{max-width:380px;margin:50px auto;padding:26px}
+.login h1{font-size:26px;margin:0 0 4px}.login p{margin:0 0 16px;color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid #9fc0d3;border-radius:6px;font:inherit;background:#f3f8fb;color:var(--navy)}
+.btn{border:1px solid #9fc0d3;background:#fff;color:var(--navy);border-radius:6px;padding:9px 14px;font:600 13px "Public Sans",sans-serif;cursor:pointer}
+.btn.primary{background:var(--sun);border-color:var(--sun)}.btn.primary:hover{background:#f0a600}
+.btn.good{background:var(--green);border-color:var(--green);color:#fff}.btn.danger{color:var(--red);border-color:#e2b1b4}
+.btn.light{background:transparent;border-color:#4a7fae;color:#fff}
+.login .btn{width:100%;margin-top:16px;padding:11px}
+#loginMsg{font-size:13px;color:var(--red);min-height:20px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px;overflow:hidden}
+.stat{padding:16px 18px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}
+.stat:nth-child(1){box-shadow:inset 0 4px 0 var(--sun)}.stat:nth-child(2){box-shadow:inset 0 4px 0 var(--red)}.stat:nth-child(3){box-shadow:inset 0 4px 0 var(--green)}.stat:nth-child(4){box-shadow:inset 0 4px 0 var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}.num{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tabs{display:flex;gap:6px}.tab{border:1px solid #9fc0d3;background:#fff;padding:8px 14px;border-radius:999px;font:600 13px "Public Sans",sans-serif;cursor:pointer;color:var(--navy)}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.bar input{width:220px}.bar select{width:200px}.grow{flex:1}
+.card{display:grid;grid-template-columns:1fr auto;gap:16px;padding:16px 18px;margin-bottom:10px;border-left:5px solid var(--sun)}
+.card.ok{border-left-color:var(--green)}
+.row1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row1 b{font-size:16px}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#eef3f7;color:#46627a}
+.chip.hi{background:#fde4e5;color:#9b2f35}.chip.mid{background:#fff1c7;color:#7a5200}.chip.lo{background:#dff3e8;color:#14603f}
+.meta{font-size:13px;color:var(--muted);margin-top:3px}.det{margin:8px 0 2px}
+.meta a{color:var(--blue);font-weight:600}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.side img{width:120px;height:88px;object-fit:cover;border-radius:6px;display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:6px;font-size:14px;max-width:320px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.card{grid-template-columns:1fr}.side{align-items:flex-start}.btns{justify-content:flex-start}.bar input,.bar select{width:100%}}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:46px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;cursor:pointer;color:#46627a;display:grid;place-items:center;border-radius:6px}.pw-eye:hover{background:#e3edf4;color:#0a2342}
+.pw-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pw-eye svg.hidden{display:none}
+.hidden{display:none!important}
+/* design system v2 */
+:root{--navy:#0f1a14;--bg:#f6f8f7;--line:#e1e7e4;--muted:#5b6b63;--sun:#0b7a4b;--blue:#2563a8;--green:#0b7a4b}
+body,button,input,select{font-family:"Geist","Inter",system-ui,sans-serif;background:#f6f8f7;color:#0f1a14}
+h1,h2,.brand,.num{font-family:inherit}.num{font-variant-numeric:tabular-nums}
+.top{background:#fff;color:#0f1a14;border-top:3px solid #0b7a4b;border-bottom:1px solid #e1e7e4;padding-bottom:14px}.top::after{display:none}
+.brand{color:#0f1a14;font-size:18px;font-weight:650}.brand small{color:#5b6b63}#who{color:#5b6b63}
+.btn.light{background:#fff;border-color:#cbd5d0;color:#0f1a14}.btn.primary{background:#0b7a4b;border-color:#0b7a4b;color:#fff}.btn.primary:hover{background:#096a41}
+.panel{border-radius:10px;box-shadow:none}.stat{box-shadow:none!important}.card{border-left-color:#d98e04}.card.ok{border-left-color:#0b7a4b}
+input,select{background:#fff;border-color:#cbd5d0;border-radius:8px}input:focus,select:focus{outline:0;border-color:#0b7a4b;box-shadow:0 0 0 3px rgba(11,122,75,.15)}
+.tab.on{background:#0b7a4b;border-color:#0b7a4b}.chip.hi{background:#fdeceb;color:#a02632}.chip.mid{background:#fdf1d8;color:#7a5200}.chip.lo{background:#eef2f0;color:#3d4a43}
+#toast{border-radius:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">FloodWatch<small>Admin dashboard</small></div><div><span id="who"></span><button class="btn light hidden" id="logout">Sign out</button></div></header>
+<main>
+<section class="panel login" id="login">
+<h1>Admin sign in</h1><p>Only approved FloodWatch admins can review reports.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><div class="pw-wrap"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false"><svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.2M6.5 6.6A17 17 0 002 12s3.5 7 10 7a10 10 0 004.2-.9"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg></button></div>
+<button class="btn primary" type="submit">Sign in</button><div id="loginMsg"></div></form>
+</section>
+<section id="app" class="hidden">
+<div class="panel stats"><div class="stat"><span>Waiting for review</span><b class="num" id="nPend">0</b></div><div class="stat"><span>High severity, waiting</span><b class="num" id="nHigh">0</b></div><div class="stat"><span>Approved and public</span><b class="num" id="nOk">0</b></div><div class="stat"><span>All reports</span><b class="num" id="nAll">0</b></div></div>
+<div class="bar">
+<div class="tabs"><button class="tab on" data-tab="pending">Pending</button><button class="tab" data-tab="approved">Approved</button><button class="tab" data-tab="all">All</button></div>
+<input id="q" type="search" placeholder="Search area, type or details">
+<select id="sev"><option value="">All severities</option><option>Life-threatening danger</option><option>Significant flooding</option><option>Minor waterlogging</option><option>Unsure</option></select>
+<span class="grow"></span><button class="btn" id="refresh">Refresh</button><button class="btn" id="csv">Export CSV</button>
+</div>
+<div id="list"></div>
+</section>
+</main>
+<div id="toast" class="hidden"></div>
+<script>
+const SB='https://jyysuezwegsbwaenmoah.supabase.co',KEY='sb_publishable_A4NFAwiMK_bZLFpATCsIew_nD3R2buV';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sess=null,reports=[],tab='pending',tt;
+try{sess=JSON.parse(localStorage.getItem('fw_admin_session')||'null')}catch(e){}
+function save(s){sess=s;try{s?localStorage.setItem('fw_admin_session',JSON.stringify(s)):localStorage.removeItem('fw_admin_session')}catch(e){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),3500)}
+function toSession(d){return{access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in-60)*1000,email:d.user&&d.user.email}}
+async function auth(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed');return d}
+async function token(){if(!sess)throw new Error('signed out');if(Date.now()>sess.exp){const d=await auth({refresh_token:sess.refresh},'refresh_token');save({...toSession(d),email:sess.email})}return sess.access}
+async function api(path,opt){opt=opt||{};const t=await token();const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error((await r.text())||r.status);if(r.status===204)return null;const ct=r.headers.get('content-type')||'';return ct.includes('json')?r.json():r.text()}
+function show(on){$('login').classList.toggle('hidden',on);$('app').classList.toggle('hidden',!on);$('logout').classList.toggle('hidden',!on);$('who').textContent=on&&sess?sess.email:''}
+async function start(){try{const ok=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'});if(ok!==true){save(null);show(false);$('loginMsg').textContent='This account is not an approved admin.';return}show(true);await load()}catch(e){save(null);show(false)}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginMsg').textContent='Signing in...';try{const d=await auth({email:$('email').value.trim(),password:$('password').value},'password');save(toSession(d));$('password').value='';$('loginMsg').textContent='';await start()}catch(err){$('loginMsg').textContent=err.message}});
+$('logout').addEventListener('click',()=>{save(null);reports=[];show(false)});
+async function load(){try{reports=await api('/rest/v1/reports?select=*&order=created_at.desc&limit=500');render()}catch(e){toast('Could not load reports. Try signing in again.')}}
+const sevCls=s=>/life-threatening|significant/i.test(s||'')?'hi':/minor/i.test(s||'')?'lo':'mid';
+const isHigh=r=>/life-threatening|significant/i.test(r.severity||'');
+function render(){
+ const p=reports.filter(r=>!r.approved);$('nPend').textContent=p.length;$('nHigh').textContent=p.filter(isHigh).length;$('nOk').textContent=reports.length-p.length;$('nAll').textContent=reports.length;
+ const q=$('q').value.trim().toLowerCase(),sv=$('sev').value;
+ const rows=reports.filter(r=>(tab==='all'||(tab==='pending')===!r.approved)&&(!sv||r.severity===sv)&&(!q||[r.area,r.type,r.details].join(' ').toLowerCase().includes(q)));
+ $('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="panel empty">'+(tab==='pending'?'Nothing waiting for review.':'No reports match.')+'</div>';
+}
+function card(r){
+ const when=new Date(r.created_at).toLocaleString();
+ const photo=r.photo_url&&r.photo_url.startsWith(SB)?'<a href="'+esc(r.photo_url)+'" target="_blank" rel="noopener"><img src="'+esc(r.photo_url)+'" alt="Report photo" loading="lazy"></a>':'';
+ const loc=r.lat!=null&&r.lon!=null?'<div class="meta"><a href="https://www.openstreetmap.org/?mlat='+r.lat+'&mlon='+r.lon+'#map=16/'+r.lat+'/'+r.lon+'" target="_blank" rel="noopener">View map location</a></div>':'<div class="meta">No map location</div>';
+ return '<article class="panel card '+(r.approved?'ok':'')+'"><div><div class="row1"><span class="chip '+sevCls(r.severity)+'">'+esc(r.severity||'Not set')+'</span><b>'+esc(r.type)+' - '+esc(r.area)+'</b></div>'
+ +'<div class="meta">'+esc(r.observed)+' · '+esc(r.confidence)+' · '+esc(when)+(r.approved?' · Public':' · Pending')+'</div>'
+ +(r.details?'<div class="det">'+esc(r.details)+'</div>':'')+'<div class="meta">Contact: '+esc(r.contact||'Not given')+' · Account: '+esc(r.reporter_email||'Not signed in')+'</div>'+loc+'</div>'
+ +'<div class="side">'+photo+'<div class="btns">'+(r.approved?'<button class="btn" data-act="unapprove" data-id="'+esc(r.id)+'">Unpublish</button>':'<button class="btn good" data-act="approve" data-id="'+esc(r.id)+'">Approve</button>')+'<button class="btn danger" data-act="delete" data-id="'+esc(r.id)+'">Delete</button></div></div></article>';
+}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id,r=reports.find(x=>x.id===id);if(!r)return;b.disabled=true;
+ try{
+  if(b.dataset.act==='delete'){if(!confirm('Delete this report permanently?')){b.disabled=false;return}
+   if(r.photo_url&&r.photo_url.includes('/report-photos/')){try{await api('/storage/v1/object/report-photos/'+r.photo_url.split('/report-photos/')[1],{method:'DELETE'})}catch(x){}}
+   await api('/rest/v1/reports?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});reports=reports.filter(x=>x.id!==id);toast('Report deleted.')}
+  else{const v=b.dataset.act==='approve';await api('/rest/v1/reports?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({approved:v})});r.approved=v;toast(v?'Approved. It is now public.':'Unpublished.')}
+  render()}catch(err){toast('That did not work. Check your admin setup.');b.disabled=false}});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{tab=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));render()}));
+$('q').addEventListener('input',render);$('sev').addEventListener('change',render);$('refresh').addEventListener('click',()=>{load();toast('Refreshed.')});
+$('csv').addEventListener('click',()=>{const cols=['id','created_at','type','severity','area','observed','confidence','details','contact','lat','lon','photo_url','approved'];const cell=v=>{let s=v==null?'':String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const csv=[cols.join(',')].concat(reports.map(r=>cols.map(c=>cell(r[c])).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='floodwatch-reports.csv';a.click()});
+setInterval(()=>{if(sess&&!document.hidden&&!$('app').classList.contains('hidden'))load()},30000);
+function wireEye(btnId,inputId){const b=document.getElementById(btnId),i=document.getElementById(inputId);b.addEventListener('click',()=>{const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');b.querySelector('.eye-on').classList.toggle('hidden',show);b.querySelector('.eye-off').classList.toggle('hidden',!show);i.focus()})}
+wireEye('pwEye','password');
+if(sess)start();
+</script>
+</body>
+</html>
